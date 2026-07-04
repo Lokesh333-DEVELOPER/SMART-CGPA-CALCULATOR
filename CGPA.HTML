@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart CGPA Predictor & Analyzer</title>
+    <style>
+        /* --- Premium Cosmic Theme & Reset --- */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', system-ui, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #090d16 0%, #111827 100%);
+            color: #f3f4f6;
+            min-height: 100vh;
+            padding: 40px 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .calculator-card {
+            background: rgba(17, 24, 39, 0.7);
+            backdrop-filter: blur(16px);
+            max-width: 900px;
+            width: 100%;
+            border-radius: 24px;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            padding: 40px;
+            display: flex;
+            flex-direction: column;
+            gap: 30px;
+        }
+
+        /* --- Header Section --- */
+        header {
+            text-align: center;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            padding-bottom: 20px;
+        }
+
+        .badge {
+            background: linear-gradient(90deg, #3b82f6, #ec4899);
+            color: #fff;
+            padding: 6px 16px;
+            border-radius: 50px;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            display: inline-block;
+            margin-bottom: 12px;
+            box-shadow: 0 0 15px rgba(59, 130, 246, 0.4);
+        }
+
+        h1 {
+            font-size: 32px;
+            font-weight: 800;
+            background: linear-gradient(to right, #38bdf8, #c084fc);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 8px;
+        }
+
+        .credits {
+            color: #9ca3af;
+            font-size: 14px;
+        }
+
+        .credits span {
+            color: #38bdf8;
+            font-weight: 600;
+        }
+
+        /* --- Dashboard Grid System --- */
+        .main-layout {
+            display: grid;
+            grid-template-columns: 1.2fr 1fr;
+            gap: 30px;
+        }
+
+        @media (max-width: 768px) {
+            .main-layout {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* --- Semester Grid Input --- */
+        .semesters-container {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+        }
+
+        .input-box {
+            background: rgba(31, 41, 55, 0.5);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            padding: 14px;
+            border-radius: 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            transition: border-color 0.2s;
+        }
+
+        .input-box:focus-within {
+            border-color: #38bdf8;
+        }
+
+        .input-box label {
+            font-size: 12px;
+            color: #9ca3af;
+            font-weight: 600;
+        }
+
+        .input-box input {
+            background: transparent;
+            border: none;
+            outline: none;
+            color: #fff;
+            font-size: 18px;
+            font-weight: 700;
+            width: 100%;
+        }
+
+        /* --- Analytics Visuals Panel --- */
+        .analytics-panel {
+            background: rgba(15, 23, 42, 0.6);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 16px;
+            padding: 30px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            gap: 20px;
+            position: relative;
+        }
+
+        .cgpa-display {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(30,41,59,1) 0%, rgba(15,23,42,1) 100%);
+            border: 4px solid #38bdf8;
+            box-shadow: 0 0 25px rgba(56, 189, 248, 0.2);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .cgpa-value {
+            font-size: 42px;
+            font-weight: 800;
+            color: #fff;
+            line-height: 1;
+        }
+
+        .cgpa-label {
+            font-size: 11px;
+            color: #9ca3af;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-top: 4px;
+        }
+
+        /* Progress Bar Metrics */
+        .progress-wrapper {
+            width: 100%;
+        }
+
+        .progress-bar-bg {
+            background: #1f2937;
+            height: 8px;
+            border-radius: 10px;
+            width: 100%;
+            overflow: hidden;
+            margin-top: 8px;
+        }
+
+        .progress-bar-fill {
+            background: linear-gradient(90deg, #38bdf8, #c084fc);
+            height: 100%;
+            width: 0%;
+            transition: width 0.4s ease;
+        }
+
+        /* Standout Achievement Tier Boxes */
+        .tier-card {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            width: 100%;
+            padding: 15px;
+            border-radius: 10px;
+            font-size: 14px;
+            color: #cbd5e1;
+        }
+
+        .tier-card strong {
+            color: #a7f3d0;
+        }
+
+        .btn-reset {
+            background: transparent;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: #9ca3af;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 13px;
+            transition: all 0.2s;
+        }
+
+        .btn-reset:hover {
+            background: rgba(239, 68, 68, 0.1);
+            color: #f87171;
+            border-color: rgba(239, 68, 68, 0.4);
+        }
+    </style>
+</head>
+<body>
+
+<div class="calculator-card">
+    <header>
+        <span class="badge">Academic Performance Suite</span>
+        <h1>Smart Semester CGPA Engine</h1>
+        <p class="credits">Designed & Developed by: <span>LOKESH ACHARI</span></p>
+    </header>
+
+    <div class="main-layout">
+        <div class="semesters-container">
+            <div class="input-box">
+                <label for="sem1">SEMESTER 1 SGPA</label>
+                <input type="number" id="sem1" min="0" max="10" step="0.01" placeholder="0.00" oninput="calculateCGPA()">
+            </div>
+            <div class="input-box">
+                <label for="sem2">SEMESTER 2 SGPA</label>
+                <input type="number" id="sem2" min="0" max="10" step="0.01" placeholder="0.00" oninput="calculateCGPA()">
+            </div>
+            <div class="input-box">
+                <label for="sem3">SEMESTER 3 SGPA</label>
+                <input type="number" id="sem3" min="0" max="10" step="0.01" placeholder="0.00" oninput="calculateCGPA()">
+            </div>
+            <div class="input-box">
+                <label for="sem4">SEMESTER 4 SGPA</label>
+                <input type="number" id="sem4" min="0" max="10" step="0.01" placeholder="0.00" oninput="calculateCGPA()">
+            </div>
+            <div class="input-box">
+                <label for="sem5">SEMESTER 5 SGPA</label>
+                <input type="number" id="sem5" min="0" max="10" step="0.01" placeholder="0.00" oninput="calculateCGPA()">
+            </div>
+            <div class="input-box">
+                <label for="sem6">SEMESTER 6 SGPA</label>
+                <input type="number" id="sem6" min="0" max="10" step="0.01" placeholder="0.00" oninput="calculateCGPA()">
+            </div>
+            <div class="input-box">
+                <label for="sem7">SEMESTER 7 SGPA</label>
+                <input type="number" id="sem7" min="0" max="10" step="0.01" placeholder="0.00" oninput="calculateCGPA()">
+            </div>
+            <div class="input-box">
+                <label for="sem8">SEMESTER 8 SGPA</label>
+                <input type="number" id="sem8" min="0" max="10" step="0.01" placeholder="0.00" oninput="calculateCGPA()">
+            </div>
+        </div>
+
+        <div class="analytics-panel">
+            <div class="cgpa-display" id="display-ring">
+                <div class="cgpa-value" id="cgpa-score">0.00</div>
+                <div class="cgpa-label">Current CGPA</div>
+            </div>
+
+            <div class="progress-wrapper">
+                <div style="display: flex; justify-content: space-between; font-size: 12px; color: #9ca3af;">
+                    <span>Course Scale Completion</span>
+                    <span id="progress-percent">0%</span>
+                </div>
+                <div class="progress-bar-bg">
+                    <div class="progress-bar-fill" id="bar-fill"></div>
+                </div>
+            </div>
+
+            <div class="tier-card" id="tier-box">
+                Status: <strong>Enter SGPAs to generate rank standing</strong>
+            </div>
+
+            <button class="btn-reset" onclick="resetForm()">Clear Records</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    function calculateCGPA() {
+        let totalPoints = 0;
+        let activeSemesters = 0;
+
+        // Loop dynamically through all possible semester fields
+        for (let i = 1; i <= 8; i++) {
+            let val = parseFloat(document.getElementById(`sem${i}`).value);
+            
+            // Validate inputs are real numbers within standard criteria limits
+            if (!isNaN(val) && val > 0) {
+                if(val > 10) val = 10; // Cap at max possible scale threshold
+                totalPoints += val;
+                activeSemesters++;
+            }
+        }
+
+        // Calculate final average values
+        let finalCGPA = activeSemesters > 0 ? (totalPoints / activeSemesters) : 0;
+        
+        // Render values directly onto interface layout elements
+        document.getElementById('cgpa-score').innerText = finalCGPA.toFixed(2);
+        
+        // Adjust the linear track bar percentage view mapping
+        let barPercentage = (finalCGPA / 10) * 100;
+        document.getElementById('bar-fill').style.width = barPercentage + "%";
+        document.getElementById('progress-percent').innerText = Math.round(barPercentage) + "%";
+
+        // Dynamic Badge Tier Analysis UI updates
+        let tierBox = document.getElementById('tier-box');
+        let ring = document.getElementById('display-ring');
+
+        if (activeSemesters === 0) {
+            tierBox.innerHTML = "Status: <strong>Enter SGPAs to generate rank standing</strong>";
+            ring.style.borderColor = "#38bdf8";
+        } else if (finalCGPA >= 8.5) {
+            tierBox.innerHTML = "🏆 Academic Standing: <strong>Elite Scholar (Top Tier)</strong>";
+            ring.style.borderColor = "#10b981"; // Emerald Green
+        } else if (finalCGPA >= 7.5) {
+            tierBox.innerHTML = "🥈 Academic Standing: <strong>Distinction Division</strong>";
+            ring.style.borderColor = "#a855f7"; // Amethyst Purple
+        } else if (finalCGPA >= 6.0) {
+            tierBox.innerHTML = "⚡ Academic Standing: <strong>First Class Division</strong>";
+            ring.style.borderColor = "#eab308"; // Amber Gold
+        } else {
+            tierBox.innerHTML = "📈 Academic Standing: <strong>Passing Category</strong>";
+            ring.style.borderColor = "#64748b"; // Slate Grey
+        }
+    }
+
+    function resetForm() {
+        for (let i = 1; i <= 8; i++) {
+            document.getElementById(`sem${i}`).value = "";
+        }
+        calculateCGPA();
+    }
+</script>
+
+</body>
+</html>
